@@ -149,6 +149,12 @@ fi
 install -m 0644 "$ROOT/kiosk/gemstone-kiosk.service" /etc/systemd/system/gemstone-kiosk.service
 systemctl daemon-reload
 systemctl enable gemstone-kiosk.service
+# The kiosk takes tty1 (screen and keyboard). If someone is logged in there, maybe running this very
+# script on the board's own screen, starting it now would hang up their terminal: leave it for the reboot.
+if [ "$YENIDEN_BASLAT" = 0 ] && who | awk '{print $2}' | grep -qx tty1; then
+    echo "Kartın ekranında (tty1) açık bir oturum var; kiosk şimdi başlatılmadı, yeniden başlatınca açılır."
+    YENIDEN_BASLAT=1
+fi
 if [ "$YENIDEN_BASLAT" = 0 ]; then
     systemctl restart gemstone-kiosk.service
     sleep 2
