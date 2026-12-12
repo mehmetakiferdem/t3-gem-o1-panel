@@ -1,5 +1,6 @@
 #!/bin/bash
 # T3 Gemstone O1 kontrol panelini, kartın kendi üzerinde, tek komutla kurar:
+#   sudo apt-get update && sudo apt-get install -y git
 #   git clone https://github.com/mehmetakiferdem/t3-gem-o1-panel
 #   cd t3-gem-o1-panel && sudo ./setup.sh
 #
@@ -28,7 +29,7 @@ for a in "$@"; do
     case "$a" in
         --ekransiz) EKRAN=0 ;;
         --overlay-yok) OVERLAY_KUR=0 ;;
-        -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
         *) echo "Bilinmeyen seçenek: $a" >&2; exit 2 ;;
     esac
 done

@@ -9,13 +9,18 @@ Karta Waveshare 7" DSI dokunmatik ekran takılıysa panel açılışta ekranda d
 
 ## Tek komutla kurulum (kartın üzerinde)
 
-Kart internete bağlıyken kartta:
+Kart internete bağlıyken kartta, `gemstone` kullanıcısıyla (şifre sorarsa kartın şifresini gir):
 
 ```sh
+sudo apt-get update
+sudo apt-get install -y git
 git clone https://github.com/mehmetakiferdem/t3-gem-o1-panel
 cd t3-gem-o1-panel
 sudo ./setup.sh
 ```
+
+İlk iki satır `git` için. Minimal imajda `git` kurulu gelmez ("git: command not found"). `sudo su` gerekmez;
+`sudo` yeterli. `git clone` komutunu `sudo` olmadan çalıştır ki klasör senin kullanıcına ait olsun.
 
 `setup.sh` şunları yapar:
 1. Ekran için gereken paketleri kurar (`cage`, WebKit). Paketler zaten kuruluysa internet gerekmez.
