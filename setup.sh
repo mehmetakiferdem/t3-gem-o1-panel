@@ -24,7 +24,8 @@ DIR=/home/$PANEL_USER/gemstone-panel
 OVERLAY=k3-am67a-t3-gem-o1-dsi-waveshare-7inch-panel-fix.dtbo
 STOCK_OVERLAY=k3-am67a-t3-gem-o1-dsi-waveshare-7inch-panel.dtbo
 UENV=/boot/uEnv.txt
-PKGS=(cage seatd curl python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 fonts-dejavu-core libgl1-mesa-dri)
+# xwayland: the cage in Ubuntu 22.04 (0.1.4) will not start without it
+PKGS=(cage xwayland seatd curl python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 fonts-dejavu-core libgl1-mesa-dri)
 
 EKRAN=1
 OVERLAY_KUR=1
