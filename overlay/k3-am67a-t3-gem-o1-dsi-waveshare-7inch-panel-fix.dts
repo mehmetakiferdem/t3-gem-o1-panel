@@ -1,0 +1,183 @@
+/dts-v1/;
+
+/ {
+
+	fragment@0 {
+		target-path = "/chosen";
+
+		__overlay__ {
+
+			overlays {
+				k3-am67a-t3-gem-o1-dsi-waveshare-7inch-panel.kernel = "Fri Sep 18 13:20:13 2026";
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/";
+
+		__overlay__ {
+
+			mipi-switch {
+
+				oe-pin {
+					default-state = "off";
+				};
+
+				sel-pin {
+					default-state = "off";
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@3 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			panel_disp1@45 {
+				reg = <0x45>;
+				compatible = "waveshare,7.0inch-c-panel";
+
+				port {
+
+					endpoint {
+						remote-endpoint = <0x01>;
+						phandle = <0x02>;
+					};
+				};
+			};
+
+			goodix@14 {
+				reg = <0x14>;
+				compatible = "goodix,gt911";
+				touchscreen-size-x = <0x320>;
+				touchscreen-size-y = <0x1e0>;
+			};
+		};
+	};
+
+	fragment@4 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@0 {
+					reg = <0x00>;
+
+					endpoint {
+						remote-endpoint = <0x02>;
+						phandle = <0x01>;
+					};
+				};
+
+				port@1 {
+					reg = <0x01>;
+
+					endpoint {
+						remote-endpoint = <0x03>;
+						phandle = <0x04>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			port@1 {
+				reg = <0x01>;
+
+				endpoint {
+					remote-endpoint = <0x04>;
+					phandle = <0x03>;
+				};
+			};
+		};
+	};
+
+	__fixups__ {
+		dphy_tx0 = "/fragment@2:target:0";
+		dsi0_csi1_i2c = "/fragment@3:target:0";
+		dsi0 = "/fragment@4:target:0";
+		dss1_ports = "/fragment@5:target:0";
+	};
+
+	__local_fixups__ {
+
+		fragment@3 {
+
+			__overlay__ {
+
+				panel_disp1@45 {
+
+					port {
+
+						endpoint {
+							remote-endpoint = <0x00>;
+						};
+					};
+				};
+			};
+		};
+
+		fragment@4 {
+
+			__overlay__ {
+
+				ports {
+
+					port@0 {
+
+						endpoint {
+							remote-endpoint = <0x00>;
+						};
+					};
+
+					port@1 {
+
+						endpoint {
+							remote-endpoint = <0x00>;
+						};
+					};
+				};
+			};
+		};
+
+		fragment@5 {
+
+			__overlay__ {
+
+				port@1 {
+
+					endpoint {
+						remote-endpoint = <0x00>;
+					};
+				};
+			};
+		};
+	};
+};

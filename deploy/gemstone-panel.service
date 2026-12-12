@@ -1,0 +1,23 @@
+[Unit]
+Description=Gemstone O1 web panel (sensor and system dashboard, user LED switch)
+After=network.target
+
+[Service]
+User=gemstone
+Group=gemstone
+WorkingDirectory=/home/gemstone/gemstone-panel
+ExecStart=/usr/bin/python3 /home/gemstone/gemstone-panel/panel.py --port 8080
+Restart=on-failure
+RestartSec=3
+
+# The panel reads sensors and /proc and may switch the user LEDs; nothing else is writable.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+ReadWritePaths=/home/gemstone/gemstone-panel
+ReadWritePaths=-/sys/devices/platform/leds-user/leds
+
+[Install]
+WantedBy=multi-user.target

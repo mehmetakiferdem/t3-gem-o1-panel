@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="T3 Gemstone O1 kartının canlı ölçümleri, donanımı ve geliştirici kaynakları">
+<title>T3 Gemstone O1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='10' rx='1.5' fill='%232f3237'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23c9ccd1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css?v=13">
+<script type="importmap">
+{ "imports": { "three": "/static/vendor/three.module.min.js", "three/addons/": "/static/vendor/addons/" } }
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-you" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="#/" aria-label="Ana sayfa">
+    <img src="/static/img/t3-gemstone-logo.png" alt="T3 Gemstone" width="129" height="32">
+    <span class="brand-model">O1</span>
+  </a>
+  <nav class="nav" aria-label="Site">
+    <a href="#/test">Test</a>
+    <a href="#/baslarken">Başlarken</a>
+    <a href="#/olcumler">Özellikler</a>
+    <a href="#/baglan">Bağlan</a>
+    <a href="#/gelistirici">Geliştiriciler</a>
+    <a href="#/iletisim">İletişim</a>
+  </nav>
+  <span class="live" id="live" data-state="connecting" role="status">
+    <span class="live-dot" aria-hidden="true"></span><span id="live-text">Bağlanıyor</span>
+  </span>
+  <button class="btn btn-small" id="freeze" type="button" aria-pressed="false">Dondur</button>
+</header>
+
+<p class="alert" id="alert" role="alert" hidden></p>
+
+<main>
+
+  <!-- ===================================================== HOME (landing) -->
+  <section class="view home" data-view="home" aria-labelledby="t-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="kicker">T3 Gemstone O1 · Kontrol paneli</p>
+        <h1 id="t-home" tabindex="-1">Kartını buradan kontrol et</h1>
+        <p class="hero-lede">Sensörleri dene, ışıkları yak, taktığın cihazları gör. Bu sayfa kartın kendi üzerinde çalışır; internet gerekmez, bir şey kurman gerekmez.</p>
+        <p class="status hero-status" id="verdict" data-s="wait"><svg class="ico"><use href="#i-wait"/></svg><span>Kart bekleniyor</span></p>
+        <p class="hero-live" id="hero-live">Bu sayfa şu an bu kartın üzerinde çalışıyor.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#/test">Kartı test et</a>
+          <a class="btn" href="#/isiklar">Işıkları yak</a>
+        </div>
+      </div>
+    </div>
+
+
+    <section class="band" id="olcumler" aria-labelledby="t-measure">
+      <h2 id="t-measure">Kartın özellikleri</h2>
+      <p class="band-lede">Bir konuya dokun: canlı ölçümü gör, kendin dene, istersen nasıl çalıştığına bak.</p>
+      <nav class="cards" aria-label="Özellikler">
+        <a class="card card-wide card-test" href="#/test">
+          <span class="card-title">Kartı test et</span>
+          <span class="card-value" id="c-test">Sensörler, ışıklar ve bağlantı tek tek denenir</span>
+          <span class="card-note" id="c-test-n">Bir dakika sürer; iki adımda senin yardımın gerekir.</span>
+        </a>
+        <a class="card card-wide" href="#/hareket">
+          <span class="card-title">Hareket ve eğim</span>
+          <span class="card-motion">
+            <svg class="mini-board" viewBox="-70 -42 140 84" aria-hidden="true">
+              <line class="mini-floor" x1="-66" y1="34" x2="66" y2="34"/>
+              <g id="mini-board-g"><rect x="-46" y="-7" width="92" height="14" rx="2"/><rect class="mini-chip" x="-10" y="-12" width="20" height="5" rx="1"/><rect class="mini-port" x="30" y="-19" width="18" height="12" rx="1"/></g>
+            </svg>
+            <span>
+              <span class="card-value" id="c-motion">—</span>
+              <span class="card-note" id="c-motion-n">&nbsp;</span>
+            </span>
+          </span>
+        </a>
+        <a class="card" href="#/sicaklik">
+          <span class="card-title">Sıcaklık ve nem</span>
+          <span class="card-value big"><output id="c-temp">—</output> <span class="unit">°C</span></span>
+          <span class="card-note">Nem <output id="c-hum">—</output></span>
+        </a>
+        <a class="card" href="#/basinc">
+          <span class="card-title">Hava basıncı</span>
+          <span class="card-value big"><output id="c-press">—</output> <span class="unit">hPa</span></span>
+          <span class="card-note" id="c-press-n">&nbsp;</span>
+        </a>
+        <a class="card" href="#/isiklar">
+          <span class="card-title">Işıklar</span>
+          <span class="card-leds" aria-hidden="true"><i class="led red" id="c-led-red"></i><i class="led green" id="c-led-green"></i></span>
+          <span class="card-note" id="c-led-n">Kırmızı ve yeşil ışığı yak, söndür</span>
+        </a>
+        <a class="card" href="#/saglik" id="card-health">
+          <span class="card-title">Kartın sağlığı</span>
+          <span class="card-value" id="c-health">—</span>
+          <span class="card-note" id="c-health-n">&nbsp;</span>
+        </a>
+        <a class="card" href="#/baglanti">
+          <span class="card-title">Bağlantı</span>
+          <span class="card-value mono" id="c-addr">—</span>
+          <span class="card-note" id="c-net">&nbsp;</span>
+        </a>
+        <a class="card" href="#/kamera">
+          <span class="card-title">Takılan cihazlar</span>
+          <span class="card-value" id="c-cam">—</span>
+          <span class="card-note" id="c-cam-n">Kamera ya da USB cihazı takınca burada görünür.</span>
+        </a>
+        <a class="card" href="#/baslarken">
+          <span class="card-title">Başlarken</span>
+          <span class="card-value">Karta işletim sistemi kur</span>
+          <span class="card-note">Gem Imager 1.2.0 ile adım adım, resimli</span>
+        </a>
+        <a class="card" href="#/baglan">
+          <span class="card-title">Karta bağlan</span>
+          <span class="card-value">Kartın içine gir, komut çalıştır</span>
+          <span class="card-note">Windows, Mac ve Linux için adım adım</span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="band" id="kart" aria-labelledby="t-board">
+      <h2 id="t-board">Kartın üzerinde neler var?</h2>
+      <p class="band-lede">Kredi kartından biraz büyük bu devre kartında bir bilgisayarın bütün parçaları var: işlemci, bellek, depolama, kablosuz bağlantı ve sensörler.</p>
+      <div class="board-photos">
+        <div class="seg" role="tablist" aria-label="Kartın yüzü">
+          <button type="button" role="tab" aria-selected="true" data-photo="on">Ön yüz</button>
+          <button type="button" role="tab" aria-selected="false" data-photo="arka">Arka yüz</button>
+        </div>
+        <img id="board-photo" src="/static/img/kart-on-etiketli.webp" width="1600" height="1012" loading="lazy" alt="T3 Gemstone O1 kartının ön yüzü; işlemci, bellek, portlar ve konnektörler etiketli">
+        <p class="credit">Görseller: T3 Gemstone, github.com/t3gemstone/hardware</p>
+      </div>
+      <ul class="specs" aria-label="Teknik özellikler">
+        <li><span>İşlemci</span><b>TI AM67A</b><small>4 × Cortex-A53, 1,4 GHz</small></li>
+        <li><span>Bellek</span><b>4 GB</b><small>LPDDR4</small></li>
+        <li><span>Depolama</span><b>32 GB eMMC</b><small>microSD · M.2 NVMe</small></li>
+        <li><span>Kablosuz</span><b>Wi-Fi 5</b><small>Bluetooth 5.0</small></li>
+        <li><span>Bağlantı</span><b>Gigabit Ethernet</b><small>3 × USB-A · USB-C · HDMI</small></li>
+        <li><span>Genişleme</span><b>40 pin GPIO</b><small>2 × MIPI kamera/ekran · CAN FD</small></li>
+      </ul>
+    </section>
+
+    <section class="band" id="gelistirici" aria-labelledby="t-dev">
+      <h2 id="t-dev">Geliştiriciler için</h2>
+      <p class="band-lede">Kartın yazılımı açık kaynak. Bir ölçümün nasıl okunduğunu merak edersen, o konunun sayfasındaki <b>Kodu göster</b> düğmesine bas: terminal komutları ve kaynak kod orada.</p>
+      <ul class="repos">
+        <li><a href="https://docs.t3gemstone.org" target="_blank" rel="noopener"><b>Dokümantasyon</b><span>Kurulum, kartın donanımı, örnekler ve rehberler</span><small>docs.t3gemstone.org</small></a></li>
+        <li><a href="https://github.com/t3gemstone/examples" target="_blank" rel="noopener"><b>examples</b><span>Sensör, GPIO, kamera, CAN ve yapay zekâ için C, C++ ve Python örnekleri</span><small>github.com/t3gemstone/examples</small></a></li>
+        <li><a href="https://github.com/t3gemstone/sdk" target="_blank" rel="noopener"><b>sdk</b><span>Kartın işletim sistemini, çekirdeğini ve araçlarını derlemek için gereken her şey</span><small>github.com/t3gemstone/sdk</small></a></li>
+        <li><a href="https://github.com/t3gemstone/hardware" target="_blank" rel="noopener"><b>hardware</b><span>Devre şeması, 3D model ve kart görselleri</span><small>github.com/t3gemstone/hardware</small></a></li>
+        <li><a href="https://github.com/t3gemstone/linux" target="_blank" rel="noopener"><b>linux</b><span>Gemstone kartlarının resmi Linux çekirdeği</span><small>github.com/t3gemstone/linux</small></a></li>
+        <li><a href="https://github.com/t3gemstone/gem-imager" target="_blank" rel="noopener"><b>gem-imager</b><span>Karta işletim sistemi yazan uygulama</span><small>github.com/t3gemstone/gem-imager</small></a></li>
+      </ul>
+      <p class="aside">Bağlantılar internet gerektirir; bu sayfanın geri kalanı internetsiz çalışır.</p>
+    </section>
+
+  </section>
+
+  <!-- ===================================================== CONNECT -->
+  <section class="view" data-view="baglan" aria-labelledby="t-conn" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-conn" tabindex="-1">Karta bilgisayarından bağlan</h1>
+    <p class="lede">Kartın içine girip komut çalıştırmak için ayrı bir programa gerek yok; bilgisayarındaki terminal yeter. Bu sayfayı görebiliyorsan kart bilgisayarına zaten bağlı demektir. Karta henüz işletim sistemi yazmadıysan önce <a href="#/baslarken">Başlarken</a> sayfasına bak.</p>
+
+    <ol class="steps">
+      <li>
+        <div class="step-text">
+          <h2>Terminali aç</h2>
+          <ul class="os">
+            <li><b>Windows:</b> Başlat menüsüne <b>PowerShell</b> yaz ve Enter'a bas.</li>
+            <li><b>Mac:</b> Cmd + Boşluk'a bas, <b>Terminal</b> yaz, Enter.</li>
+            <li><b>Linux:</b> Ctrl + Alt + T.</li>
+          </ul>
+          <p>Siyah ya da beyaz, içine yazı yazılan bir pencere açılır. Komutları buraya yazıp Enter'a basacaksın.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Kartın içine gir</h2>
+          <p>Bu komutu terminale yaz (ya da kopyalayıp yapıştır) ve Enter'a bas:</p>
+          <pre class="cmd">ssh gemstone@192.168.7.2</pre>
+          <ul>
+            <li>İlk seferde <i>"Are you sure you want to continue connecting?"</i> diye sorar: <b>yes</b> yaz, Enter.</li>
+            <li>Sonra şifre sorar. Bu, karta işletim sistemini yazarken Gem Imager'da belirlediğin şifredir. <b>Yazarken ekranda hiçbir şey görünmez</b>; bu normal, yazıp Enter'a bas.</li>
+            <li>Satırın başında <b>gemstone@t3-gem-o1:~$</b> görünüyorsa artık kartın içindesin. Yazdığın her komut kartta çalışır.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>İlk komutlarını dene</h2>
+          <p>Her birini yazıp Enter'a bas ve ne olduğuna bak:</p>
+          <dl class="cmds">
+            <dt>Kartın adı</dt><dd><pre class="cmd">hostname</pre></dd>
+            <dt>Kart ne kadar süredir açık?</dt><dd><pre class="cmd">uptime -p</pre></dd>
+            <dt>Bellek ne kadar dolu?</dt><dd><pre class="cmd">free -h</pre></dd>
+            <dt>Depolamada ne kadar yer var?</dt><dd><pre class="cmd">df -h /</pre></dd>
+            <dt>İşlemcinin sıcaklığı (binde bir derece; 45000 = 45 °C)</dt><dd><pre class="cmd">cat /sys/class/thermal/thermal_zone0/temp</pre></dd>
+            <dt>Yeşil ışığı yak (sudo, şifreni bir kez sorar)</dt><dd><pre class="cmd">echo 1 | sudo tee /sys/class/leds/GREEN/brightness</pre></dd>
+            <dt>Yeşil ışığı söndür</dt><dd><pre class="cmd">echo 0 | sudo tee /sys/class/leds/GREEN/brightness</pre></dd>
+            <dt>Takılı USB cihazları ve kameralar</dt><dd><pre class="cmd">lsusb; ls /dev/video*</pre></dd>
+          </dl>
+          <p>Bir komut bitmiyorsa <b>Ctrl + C</b> ile durdurursun. <b>sudo</b> ile başlayan komutlar yönetici yetkisiyle çalışır ve şifre ister.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Çık ya da kartı kapat</h2>
+          <p>Kartın içinden çıkıp kendi bilgisayarına dönmek için:</p>
+          <pre class="cmd">exit</pre>
+          <p>Kartın <b>gücünü kesmeden önce</b> onu kapat; yoksa yazılmakta olan dosyalar bozulabilir. Işıklar sönünce kabloyu çıkarabilirsin:</p>
+          <pre class="cmd">sudo poweroff</pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Kendi bilgisayarından dosya gönder</h2>
+          <p>Bu komutu <b>kartın içinde değil</b>, kendi bilgisayarının terminalinde çalıştır. Dosya kartta <code>/home/gemstone</code> klasörüne gider:</p>
+          <pre class="cmd">scp program.py gemstone@192.168.7.2:~/</pre>
+          <p>Sonra karta girip çalıştır:</p>
+          <pre class="cmd">python3 program.py</pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>İstersen VS Code ile çalış</h2>
+          <ol class="plain">
+            <li>VS Code'da Eklentiler'den <b>Remote - SSH</b> eklentisini kur.</li>
+            <li>Sol alttaki <b>&gt;&lt;</b> simgesine tıkla, <b>Connect to Host…</b> seç.</li>
+            <li><b>gemstone@192.168.7.2</b> yaz, sistem olarak <b>Linux</b>'u seç, şifreni gir.</li>
+            <li><b>File › Open Folder</b> ile kartın klasörlerini aç. <b>Terminal › New Terminal</b> doğrudan kartın terminalidir.</li>
+          </ol>
+        </div>
+      </li>
+    </ol>
+
+    <details class="more">
+      <summary>Bağlanamıyorsan</summary>
+      <ul class="plain">
+        <li><b>"Connection timed out" ya da hiçbir şey olmuyor:</b> Kart yeni açıldıysa bir iki dakika bekle. Olmazsa başka bir USB-C kablo dene; yalnız şarj eden kablolar veri taşımaz. Bağlantıyı denemek için: <code>ping 192.168.7.2</code></li>
+        <li><b>"Permission denied":</b> Şifre yanlış. Büyük/küçük harfe dikkat et.</li>
+        <li><b>"REMOTE HOST IDENTIFICATION HAS CHANGED":</b> Karta yeniden işletim sistemi yazdıysan olur. Kendi bilgisayarında şunu çalıştırıp yeniden bağlan:<pre class="cmd">ssh-keygen -R 192.168.7.2</pre></li>
+        <li><b>Windows'ta "ssh tanınmıyor":</b> Windows 10 ve sonrasında ssh hazır gelir; Ayarlar › Uygulamalar › İsteğe bağlı özellikler'den <b>OpenSSH İstemcisi</b>'ni ekle.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ===================================================== GETTING STARTED -->
+  <section class="view" data-view="baslarken" aria-labelledby="t-start" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-start" tabindex="-1">Başlarken: karta işletim sistemi kurmak</h1>
+    <p class="lede">En kolay yol, işletim sistemini USB-C kablosuyla doğrudan kartın kendi belleğine (eMMC) yazmaktır; SD karta gerek yoktur. Bilgisayarında internet olması yeterli. Anlatım, Gem Imager'ın güncel sürümüne (1.2.0) göredir.</p>
+
+    <ol class="steps">
+      <li>
+        <div class="step-text">
+          <h2>Gerekenler</h2>
+          <ul>
+            <li>Kart ve kutusundan çıkan Wi-Fi anteni</li>
+            <li>Veri taşıyan bir USB Type-C kablo (yalnız şarj eden kablolar işe yaramaz)</li>
+            <li>İnternete bağlı bir bilgisayar (Windows 10 ve sonrası, Mac ya da Linux)</li>
+          </ul>
+        </div>
+        <div class="step-figs"><img src="/static/img/rehber/kablo.webp" alt="USB Type-C kablo" loading="lazy"></div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Gem Imager'ı bilgisayarına kur</h2>
+          <p class="dl">
+            <a class="btn" href="https://packages.t3gemstone.org/imager/T3-Gemstone-Imager-1.2.0.exe" rel="noopener">Windows (.exe)</a>
+            <a class="btn" href="https://packages.t3gemstone.org/imager/T3-Gemstone-Imager-1.2.0.dmg" rel="noopener">macOS (.dmg)</a>
+            <a class="btn" href="https://packages.t3gemstone.org/imager/T3-Gemstone-Imager-1.2.0.AppImage" rel="noopener">Linux (.AppImage)</a>
+          </p>
+          <ul>
+            <li><b>Windows:</b> Kurulum programını çalıştır. <b>DFU sürücüsü (USB ile yazma)</b> seçeneğini işaretli bırak; kart bu sürücüyle tanınır.</li>
+            <li><b>Mac:</b> .dmg dosyasını aç, T3 Gemstone Imager'ı <b>Uygulamalar</b> klasörüne sürükle.</li>
+            <li><b>Linux:</b> Dosyayı çalıştırılabilir yapıp aç:</li>
+          </ul>
+          <pre class="cmd">chmod +x T3-Gemstone-Imager-1.2.0.AppImage
+./T3-Gemstone-Imager-1.2.0.AppImage</pre>
+          <p class="aside">Bağlantılar çalışmazsa: <a href="https://t3gemstone.org/tr/software" target="_blank" rel="noopener">t3gemstone.org/tr/software</a></p>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Kartı kapat, anahtarları DFU konumuna al</h2>
+          <p>Kart açıksa önce düzgünce kapat (<code>sudo poweroff</code>) ve gücünü kes. <b>Kart açıkken anahtarlarla oynama</b>; bellek bozulabilir.</p>
+          <p>Kartın arkasındaki küçük anahtarları (bootmode) çizimdeki <b>USB DFU</b> konumuna getir: çizimde yukarıda olanlar yukarı, ötekiler aşağı.</p>
+          <p>Sonra USB-C kablosunu kartla bilgisayarın arasına tak; kart gücü bu kablodan alır.</p>
+        </div>
+        <div class="step-figs"><img class="switch" src="/static/img/rehber/anahtar-dfu.svg" alt="Bootmode anahtarlarının USB DFU konumu" loading="lazy"></div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Gem Imager'da üç seçim yap</h2>
+          <ul>
+            <li><b>Kart › AYGIT SEÇİN:</b> T3-GEM-O1</li>
+            <li><b>İşletim sistemi › İŞLETİM SİSTEMİ SEÇİN:</b> Kartı ekran, klavye ve tarayıcıyla bilgisayar gibi kullanacaksan <b>Desktop</b>. Robot ya da küçük projeler için <b>Minimal</b> daha hafiftir.</li>
+            <li><b>Depolama › HEDEF SEÇİN:</b> <b>DFU Modu (eMMC)</b></li>
+          </ul>
+          <p>Açılan pencere doğru anahtar konumunu gösterir. Kartındaki anahtarların aynı olduğuna bak ve <b>DEVAM ET</b>'e bas. Sonra <b>İLERİ</b>.</p>
+        </div>
+        <div class="step-figs">
+          <img src="/static/img/rehber/imager-dfu.webp" alt="Gem Imager 1.2.0: T3-GEM-O1, işletim sistemi ve DFU Modu (eMMC) seçili" loading="lazy">
+          <img src="/static/img/rehber/imager-dfu-anahtar.webp" alt="Gem Imager'ın DFU anahtar konumunu gösteren penceresi" loading="lazy">
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Ayarları yap</h2>
+          <ul>
+            <li><b>Şifre</b> girmek zorunlu. Kartın şifresi bu olacak, unutma. Kullanıcı adı <b>gemstone</b>.</li>
+            <li>İstersen Wi-Fi adını ve şifresini de yaz.</li>
+            <li><b>Services</b> bölümünde <b>SSH</b>'yi ve <b>Ethernet Gadget</b>'ı aç. Bilgisayarın karta USB kablosu üzerinden bu sayede bağlanır.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Yazılmasını bekle</h2>
+          <p>Uygulama önce kartı hazırlar, sonra imajı yazar ve kontrol eder. Masaüstü imajı yaklaşık 2 dakika, Minimal yaklaşık 30 saniye sürer.</p>
+          <ul>
+            <li>Bu sırada <b>kabloyu çıkarma, gücü kesme</b>.</li>
+            <li>Windows yönetici izni ister. Linux ilk seferde yönetici şifreni bir kez sorar. Mac'te "Aksesuarın bağlanmasına izin verilsin mi?" sorusuna <b>İzin Ver</b> de.</li>
+          </ul>
+          <p><b>"İmaj eMMC'ye başarıyla yazıldı!"</b> yazısını görünce bitmiştir.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-text">
+          <h2>Anahtarları eMMC konumuna al ve kartı aç</h2>
+          <p>Kablonun ucunu çıkarıp gücü kes. Anahtarları <b>eMMC</b> konumuna getir. Wi-Fi antenini GPIO pinlerine en yakın <b>J19</b> konnektörüne tak. Kabloyu yeniden tak: kart artık kendi belleğinden açılır.</p>
+          <p>Bir iki dakika sonra kartın içine girebilirsin. Nasıl yapılacağı <a href="#/baglan">Karta bağlan</a> sayfasında anlatılıyor; kısaca:</p>
+          <pre class="cmd">ssh gemstone@192.168.7.2</pre>
+        </div>
+        <div class="step-figs"><img class="switch" src="/static/img/rehber/anahtar-emmc.svg" alt="Bootmode anahtarlarının eMMC konumu" loading="lazy"></div>
+      </li>
+    </ol>
+
+    <details class="more">
+      <summary>İkinci yol: SD karta yazmak</summary>
+      <p>Kartın belleğine dokunmadan denemek ya da birkaç farklı sistemi SD kartlarda tutmak istersen bu yolu kullan. Titreşimli yerlerde (robot, araç) eMMC daha güvenlidir.</p>
+      <ol class="plain">
+        <li>En az 32 GB bir SD kartı kart okuyucuyla bilgisayarına tak.</li>
+        <li>Gem Imager'da kart: <b>T3-GEM-O1</b>, işletim sistemi: <b>Desktop</b> ya da <b>Minimal</b>, hedef: taktığın <b>SD kart</b>. Sonra İLERİ.</li>
+        <li>Ayarları yap (şifre, Wi-Fi, SSH, Ethernet Gadget) ve yazılmasını bekle. Bitince SD kartı bilgisayardan çıkar.</li>
+        <li>Kart kapalıyken SD kartı kartın arka yüzündeki yuvaya tak ve anahtarları <b>SD kart</b> konumuna getir.</li>
+        <li>USB-C kablosunu tak; kart SD karttan açılır.</li>
+      </ol>
+      <div class="switches">
+        <figure><img class="switch" src="/static/img/rehber/anahtar-sdkart.svg" alt="Bootmode anahtarlarının SD kart konumu" loading="lazy"><figcaption>SD kart konumu</figcaption></figure>
+        <figure><img src="/static/img/rehber/kart-sdkart.webp" alt="SD kartın kartın arka yüzüne takılışı" loading="lazy"><figcaption>SD kart yuvası (arka yüz)</figcaption></figure>
+      </div>
+    </details>
+
+    <details class="more">
+      <summary>Bir sorun olursa</summary>
+      <ul class="plain">
+        <li><b>Imager kartı bulamıyor:</b> Kartın gücünü kes, anahtarların DFU konumunda olduğuna bak, yeniden güç ver. Olmazsa başka bir kablo dene. Windows'ta kurulum programını yeniden çalıştırıp <b>DFU sürücüsü</b> seçeneğini işaretli bırak. Mac'te kabloyu çıkarıp takınca çıkan izin sorusuna <b>İzin Ver</b> de.</li>
+        <li><b>"Önyükleyici dosyası indirilemedi":</b> Bilgisayarının internet bağlantısına bak ve yeniden dene.</li>
+        <li><b>"DFU aktarımı başarısız oldu" ya da "disk görünmedi":</b> Gücü kes, anahtarları yeniden DFU'ya al, güç ver ve yeniden dene.</li>
+        <li><b>"Kart hâlâ eMMC'ye yazıyor":</b> Gücü kesme, bitmesini bekle.</li>
+        <li><b>Wi-Fi ağları görünmüyor:</b> Antenin J19'a takılı olduğuna bak. Ağa bağlanmak için kartta <code>sudo nmtui</code>.</li>
+        <li>Çözemezsen: <a href="https://community.t3gemstone.org" target="_blank" rel="noopener">community.t3gemstone.org</a></li>
+      </ul>
+    </details>
+    <p class="credit">Kaynak: docs.t3gemstone.org (Gem Imager ve eMMC sayfaları). Görseller: github.com/t3gemstone/docs, Apache-2.0</p>
+  </section>
+
+  <!-- ===================================================== SELF TEST -->
+  <section class="view" data-view="test" aria-labelledby="t-test" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-test" tabindex="-1">Kartı test et</h1>
+    <p class="lede">Kart çoğu şeyi kendisi kontrol eder. Üç adımda senin yardımın gerekir: kartı sallamak, üstüne üflemek ve ışıklara bakmak. Adımları istediğin sırayla yapabilirsin.</p>
+    <p class="status" id="t-sum" data-s="wait"><svg class="ico"><use href="#i-wait"/></svg><span>Test ediliyor…</span></p>
+    <ol class="checks" id="checks"></ol>
+    <p><button class="btn" type="button" id="t-restart">Baştan başla</button></p>
+  </section>
+
+  <!-- ===================================================== LEDS -->
+  <section class="view" data-view="isiklar" aria-labelledby="t-leds" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-leds" tabindex="-1">Işıklar</h1>
+    <p class="lede">Kartın üstünde kırmızı ve yeşil iki ışık (LED) var. Buradan yakıp söndürebilirsin. Masada birkaç kart varsa <b>Kartımı bul</b>'a bas: bu kartın iki ışığı birkaç saniye yanıp söner.</p>
+    <div class="status" id="led-fail" data-s="warn" hidden><svg class="ico"><use href="#i-warn"/></svg><span id="led-fail-t">Işıkları yakmak için bir kerelik kurulum gerekiyor.</span></div>
+    <div class="setup-box" id="led-setup" hidden>
+      <p>Kartın terminalinde (VS Code'da ya da <code>ssh gemstone@192.168.7.2</code> ile) şu komutu çalıştır. Kartın şifresini sorar; sonra bu sayfayı yenile.</p>
+      <pre class="cmd">sudo ~/gemstone-panel/install.sh</pre>
+      <p class="aside">Bu komut paneli yeniden kurar ve panelin yalnızca kırmızı ile yeşil ışığı değiştirmesine izin verir.</p>
+    </div>
+    <div class="led-grid">
+      <div class="led-box">
+        <i class="led red big" id="l-red" aria-hidden="true"></i>
+        <div>
+          <b>Kırmızı ışık</b>
+          <span class="led-state" id="l-red-s">—</span>
+          <div class="led-btns">
+            <button class="btn" type="button" data-led="red" data-mode="on">Yak</button>
+            <button class="btn" type="button" data-led="red" data-mode="off">Söndür</button>
+            <button class="btn btn-quiet" type="button" data-led="red" data-mode="blink">Yanıp sön</button>
+          </div>
+        </div>
+      </div>
+      <div class="led-box">
+        <i class="led green big" id="l-green" aria-hidden="true"></i>
+        <div>
+          <b>Yeşil ışık</b>
+          <span class="led-state" id="l-green-s">—</span>
+          <div class="led-btns">
+            <button class="btn" type="button" data-led="green" data-mode="on">Yak</button>
+            <button class="btn" type="button" data-led="green" data-mode="off">Söndür</button>
+            <button class="btn btn-quiet" type="button" data-led="green" data-mode="blink">Yanıp sön</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="led-find"><button class="btn btn-primary" type="button" data-led="both" data-mode="blink">Kartımı bul</button> <button class="btn btn-quiet" type="button" data-led="both" data-mode="off">İkisini de söndür</button></p>
+    <p class="teach-msg" id="led-msg" role="status"></p>
+    <div class="explain">
+      <h2>Işık nasıl yanıyor?</h2>
+      <p>Linux'ta kartın ışıkları birer dosya gibi görünür. <code>/sys/class/leds/RED/brightness</code> dosyasına <b>1</b> yazınca kırmızı ışık yanar, <b>0</b> yazınca söner. Bu sayfadaki düğmeler de tam olarak bunu yapar.</p>
+    </div>
+    <div class="code-view" data-topic="isiklar"></div>
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <table class="kv">
+        <tbody>
+          <tr><th>Panelin değiştirebildiği</th><td class="txt">Yalnızca kırmızı (RED) ve yeşil (GREEN) kullanıcı ışığı. Kartın başka hiçbir ayarına dokunmaz.</td></tr>
+          <tr><th>ACT ışığı</th><td class="txt">Kalp atışı gibi yanıp söner ve kartın çalıştığını gösterir. Panel ona dokunmaz.</td></tr>
+          <tr><th>Yanıp sönme</th><td class="txt">6 saniye sürer, sonra ışık söner.</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- ===================================================== MOTION -->
+  <section class="view" data-view="hareket" aria-labelledby="t-motion" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-motion" tabindex="-1">Hareket ve eğim</h1>
+    <p class="lede">Kartın içinde, nasıl durduğunu ve ne kadar döndüğünü hisseden bir hareket sensörü var. Kartı eğersen su terazisi ve buradaki yazılar da eğimi gösterir.</p>
+    <p class="status" id="motion-fail" data-s="warn" hidden><svg class="ico"><use href="#i-warn"/></svg><span>Bu sensörden şu an ölçüm alınamıyor.</span></p>
+
+    <div class="motion">
+      <div class="viewer-wrap">
+        <div class="viewer-tools" role="group" aria-label="Görüntü ayarları">
+          <button class="btn" type="button" id="v-level" title="Kartın şu anki duruşunu düz kabul et">Düzle</button>
+          <button class="btn" type="button" id="v-reset" title="Düzlemeyi kaldır, eğimi sensörün ölçtüğü gibi göster">Sıfırla</button>
+          <button class="btn" type="button" id="v-teach" aria-expanded="false" aria-controls="teach">Yönü öğret</button>
+        </div>
+        <p class="teach-msg" id="v-msg" role="status"></p>
+        <div class="teach" id="teach" hidden>
+          <ol>
+            <li>Kartı masaya düz koy.</li>
+            <li>Kartın <b>portlu kenarını</b> (USB 3.0 ve Ethernet tarafı) iki parmak yukarı kaldır.</li>
+            <li>Kaldırmışken bu düğmeye bas:</li>
+          </ol>
+          <button class="btn btn-primary" type="button" id="teach-now">Portlu kenar şu an yukarıda</button>
+          <p class="teach-msg" id="teach-msg" role="status"></p>
+        </div>
+        <p class="aside viewer-help"><b>Düzle</b>: masan tam düz değilse kartın şu anki duruşunu "düz" kabul eder. <b>Sıfırla</b>: düzlemeyi kaldırır, eğimi sensörün ölçtüğü gibi gösterir; öğrettiğin yön ayarı kalır. Su terazisi kartın tersine eğiliyorsa bir kez <b>Yönü öğret</b>'e bas.</p>
+      </div>
+      <div class="motion-side">
+        <p class="pose" id="pose">—</p>
+        <div class="minis">
+          <figure class="inst">
+            <svg id="level" viewBox="-100 -100 200 200" role="img" aria-label="Su terazisi">
+              <circle class="lv-ring" r="90"/>
+              <circle class="lv-inner" r="24"/>
+              <line class="lv-cross" x1="-90" y1="0" x2="90" y2="0"/>
+              <line class="lv-cross" x1="0" y1="-90" x2="0" y2="90"/>
+              <circle class="lv-bubble" id="lv-bubble" r="17"/>
+              <text class="lv-front" y="-70" text-anchor="middle">portlar</text>
+            </svg>
+            <figcaption><b id="lv-word">—</b><span>Su terazisi</span></figcaption>
+          </figure>
+          <figure class="inst">
+            <svg id="compass" viewBox="-100 -100 200 200" role="img" aria-label="Pusula">
+              <circle class="cmp-ring" r="90"/>
+              <g id="cmp-card"></g>
+              <path class="cmp-index" d="M0,-97 l-7,-10 h14 z"/>
+              <text class="cmp-read" id="cmp-read" y="9" text-anchor="middle">—</text>
+            </svg>
+            <figcaption><b id="cmp-word">—</b><span>Portlu kenarın baktığı yön</span></figcaption>
+          </figure>
+        </div>
+        <div class="magcal" id="magcal">
+          <p class="magcal-t" id="mc-text">Pusula durumu okunuyor…</p>
+          <div id="mc-run" hidden>
+            <ol class="plain">
+              <li>Kartı dizüstü bilgisayardan, telefondan, hoparlörden ve metal eşyalardan <b>en az bir kol boyu</b> uzak tut. USB kablosu takılı kalabilir.</li>
+              <li>Kartı yüzü yukarı, düz tut ve <b>kendi etrafında yavaşça bir tam tur</b> çevir (yaklaşık 5 saniye).</li>
+              <li>Kartı <b>ters çevir</b> (yüzü aşağı) ve yine bir tam tur çevir.</li>
+              <li>Kartı <b>dik tut</b> (bir kenarı yukarı bakacak şekilde) ve bir tam tur daha çevir. Sonra öbür kenarı yukarı gelecek şekilde bir tur daha.</li>
+            </ol>
+            <p class="aside">Hızlı sallamana gerek yok; yavaş ve geniş dönüşler daha iyi. Altı yön yeşil olunca ayar kendiliğinden biter.</p>
+            <div class="mc-faces" id="mc-faces" aria-label="Çevrilen yönler"></div>
+            <div class="mc-bar"><span id="mc-bar"></span></div>
+          </div>
+          <p class="mc-btns">
+            <button class="btn btn-primary" type="button" id="mc-start">Pusulayı ayarla</button>
+            <button class="btn" type="button" id="mc-cancel" hidden>Vazgeç</button>
+            <button class="btn btn-quiet" type="button" id="mc-clear" hidden>Ayarı sil</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="chart" id="ch-shake"></figure>
+
+    <div class="explain">
+      <h2>Bu ne demek?</h2>
+      <p>Kartı bir uçak gibi düşün. <b>Yatış</b> kanatların biri aşağı inerken olur: kart sağa ya da sola yatar. <b>Yunuslama</b> burnun aşağı ya da yukarı kalkmasıdır: kartın önü iner ya da kalkar. <b>Sapma</b> ise burnun sağa sola dönmesidir; pusula bunu gösterir.</p>
+      <p>Sallanma grafiği kart hareketsizken sıfıra yakındır. Kartı sallarsan çizgi yükselir.</p>
+    </div>
+
+    <div class="code-view" data-topic="hareket"></div>
+
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <table class="kv">
+        <thead><tr><th></th><th class="num">X</th><th class="num">Y</th><th class="num">Z</th><th class="num">Toplam</th></tr></thead>
+        <tbody>
+          <tr><th>İvme (g)</th><td id="raw-ax"></td><td id="raw-ay"></td><td id="raw-az"></td><td id="raw-an"></td></tr>
+          <tr><th>Dönme hızı (°/s)</th><td id="raw-gx"></td><td id="raw-gy"></td><td id="raw-gz"></td><td></td></tr>
+          <tr><th>Manyetik alan (µT)</th><td id="raw-mx"></td><td id="raw-my"></td><td id="raw-mz"></td><td id="raw-mn"></td></tr>
+        </tbody>
+      </table>
+      <table class="kv">
+        <tbody>
+          <tr><th>Yatış (roll)</th><td id="raw-roll"></td></tr>
+          <tr><th>Yunuslama (pitch)</th><td id="raw-pitch"></td></tr>
+          <tr><th>Sapma (yaw)</th><td id="raw-yaw"></td></tr>
+          <tr><th>Pusula yönü</th><td id="raw-heading"></td></tr>
+          <tr><th>Sensör</th><td class="txt">TDK InvenSense ICM-20948 (ivme, dönme, manyetik alan); saniyede 100 ölçüm, Mahony filtresiyle birleştirilir</td></tr>
+          <tr><th>Sensör çipinin sıcaklığı</th><td id="raw-temp"></td></tr>
+          <tr><th>Pusula ayarı</th><td class="txt" id="raw-magcal"></td></tr>
+          <tr><th>Portlu kenar sensörün</th><td class="txt">
+            <select id="v-ports" aria-label="Portlu kenar sensörün hangi tarafında">
+              <option value="+x">ön tarafında (+X)</option><option value="-x">arka tarafında (−X)</option><option value="+y">sol tarafında (+Y)</option><option value="-y">sağ tarafında (−Y)</option>
+            </select>
+            <span class="aside">"Yönü öğret" bunu kendisi ayarlar; elle de seçebilirsin.</span>
+          </td></tr>
+        </tbody>
+      </table>
+      <div class="grid-2">
+        <figure class="chart" id="ch-accel"></figure>
+        <figure class="chart" id="ch-gyro"></figure>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================================================== TEMPERATURE -->
+  <section class="view" data-view="sicaklik" aria-labelledby="t-temp" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-temp" tabindex="-1">Sıcaklık ve nem</h1>
+    <p class="lede">Bu sensör kartın hemen üstündeki havayı ölçer. Kart çalışırken ısındığı için sıcaklık odadakinden biraz yüksek, nem biraz düşük çıkar.</p>
+    <p class="status" id="env-fail" data-s="warn" hidden><svg class="ico"><use href="#i-warn"/></svg><span>Bu sensörden şu an ölçüm alınamıyor.</span></p>
+    <div class="heroes">
+      <div><div class="hero-label">Sıcaklık</div><div class="hero"><output id="e-temp">—</output> <span class="unit">°C</span></div></div>
+      <div><div class="hero-label">Nem</div><div class="hero"><output id="e-hum">—</output></div></div>
+    </div>
+    <figure class="chart" id="ch-temp"></figure>
+    <div class="explain">
+      <h2>Bu ne demek?</h2>
+      <p><b>Nem</b>, havadaki su buharının, o sıcaklıkta havanın taşıyabileceği en fazla su buharına oranıdır. %100 olduğunda hava doymuştur ve sis ya da çiğ oluşur. İnsanlar genelde %40 ile %60 arasında rahat eder.</p>
+    </div>
+    <div class="code-view" data-topic="sicaklik"></div>
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <figure class="chart" id="ch-hum"></figure>
+      <table class="kv">
+        <tbody>
+          <tr><th>Sensör</th><td class="txt">TI HDC2010 (tipik doğruluk ±0,2 °C, nemde ±%2); saniyede bir okunur</td></tr>
+          <tr><th>Basınç sensörü çipinin sıcaklığı</th><td id="e-baro-t"></td></tr>
+          <tr><th>Hareket sensörü çipinin sıcaklığı</th><td id="e-imu-t"></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- ===================================================== PRESSURE -->
+  <section class="view" data-view="basinc" aria-labelledby="t-press" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-press" tabindex="-1">Hava basıncı</h1>
+    <p class="lede">Üstümüzdeki hava yere doğru bastırır; buna hava basıncı denir. Yukarı çıktıkça azalır.</p>
+    <p class="status" id="press-fail" data-s="warn" hidden><svg class="ico"><use href="#i-warn"/></svg><span>Bu sensörden şu an ölçüm alınamıyor.</span></p>
+    <div class="heroes">
+      <div>
+        <div class="hero-label">Şu an</div>
+        <div class="hero"><output id="p-now">—</output> <span class="unit">hPa</span></div>
+        <div class="hero-note">Deniz seviyesinde ortalama 1013 hPa</div>
+      </div>
+      <div><div class="hero-label">Değişim</div><p class="hero-text" id="p-trend">—</p></div>
+    </div>
+    <figure class="chart" id="ch-press"></figure>
+    <div class="explain">
+      <h2>Dene</h2>
+      <p>Kartı yerden masaya kaldır. Yaklaşık bir metre yükseldiğinde basınç 0,1 hPa kadar düşer; grafikte küçük bir iniş görürsün. Sensör bu kadar küçük farkı fark edebilir.</p>
+    </div>
+    <div class="code-view" data-topic="basinc"></div>
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <table class="kv">
+        <tbody>
+          <tr><th>Sensör</th><td class="txt">ST LPS22DF (mutlak doğruluk ±0,5 hPa); saniyede 10 ölçüm</td></tr>
+          <tr><th>Basınç (iki ondalık)</th><td id="p-precise"></td></tr>
+          <tr><th>Sensör çipinin sıcaklığı</th><td id="p-temp"></td></tr>
+          <tr><th>Not</th><td class="txt">Bu, kartın bulunduğu yerdeki basınçtır. Hava durumu sitelerindeki değer deniz seviyesine göre düzeltildiği için farklı olabilir.</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- ===================================================== HEALTH -->
+  <section class="view" data-view="saglik" aria-labelledby="t-health" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-health" tabindex="-1">Kartın sağlığı</h1>
+    <p class="lede">İşlemci, kartın bütün hesaplarını yapan çiptir. Burada ne kadar meşgul olduğunu ve ne kadar ısındığını görürsün.</p>
+    <p class="status" id="h-verdict" data-s="wait"><svg class="ico"><use href="#i-wait"/></svg><span>—</span></p>
+    <div class="hrows">
+      <div class="hrow" id="h-temp">
+        <div class="h-head"><span class="h-name">İşlemci sıcaklığı</span><output class="h-val big"></output></div>
+        <div class="h-bar"><span class="h-fill"></span><span class="h-limit"></span></div>
+        <div class="h-help"></div>
+      </div>
+      <div class="hrow" id="h-cpu">
+        <div class="h-head"><span class="h-name">Meşguliyet</span><output class="h-val"></output></div>
+        <div class="cores" id="cores"></div>
+        <div class="h-help">Her çubuk işlemcinin dört çekirdeğinden biri.</div>
+      </div>
+      <div class="hrow" id="h-mem">
+        <div class="h-head"><span class="h-name">Bellek</span><output class="h-val"></output></div>
+        <div class="h-bar"><span class="h-fill"></span></div>
+        <div class="h-help">Çalışan programların kullandığı alan.</div>
+      </div>
+      <div class="hrow" id="h-disk">
+        <div class="h-head"><span class="h-name">Depolama</span><output class="h-val"></output></div>
+        <div class="h-bar"><span class="h-fill"></span></div>
+        <div class="h-help">Dosyaların durduğu yer (eMMC).</div>
+      </div>
+    </div>
+    <figure class="chart" id="ch-cputemp"></figure>
+    <div class="code-view" data-topic="saglik"></div>
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <figure class="chart" id="ch-cpu"></figure>
+      <table class="kv">
+        <tbody>
+          <tr><th>Isıl bölgeler</th><td id="h-zones"></td></tr>
+          <tr><th>Yük ortalaması (1 / 5 / 15 dk)</th><td id="h-load"></td></tr>
+          <tr><th>Açık kalma süresi</th><td class="txt" id="h-uptime"></td></tr>
+          <tr><th>Takas alanı</th><td id="h-swap"></td></tr>
+          <tr><th>İşletim sistemi</th><td class="txt" id="h-os"></td></tr>
+          <tr><th>Çekirdek (kernel)</th><td id="h-kernel"></td></tr>
+          <tr><th>Kart</th><td id="h-host"></td></tr>
+        </tbody>
+      </table>
+      <h2 class="sub">Sensör olayları</h2>
+      <ol class="log" id="log"></ol>
+    </details>
+  </section>
+
+  <!-- ===================================================== NETWORK -->
+  <section class="view" data-view="baglanti" aria-labelledby="t-net" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-net" tabindex="-1">Bağlantı</h1>
+    <p class="lede">Bilgisayarın karta bu adreslerden ulaşır. Şu an kullandığın bağlantı en üstte.</p>
+    <div class="heroes">
+      <div>
+        <div class="hero-label">Şu an kullandığın adres</div>
+        <div class="hero mono small" id="n-here">—</div>
+        <div class="hero-note" id="n-rate">&nbsp;</div>
+      </div>
+    </div>
+    <ul class="links" id="links"></ul>
+    <div class="code-view" data-topic="baglanti"></div>
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <table class="kv" id="net-table">
+        <thead><tr><th>Arayüz</th><th>Durum</th><th>IPv4</th><th>MAC adresi</th><th class="num">Alınan</th><th class="num">Gönderilen</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- ===================================================== CAMERAS / DEVICES -->
+  <section class="view" data-view="kamera" aria-labelledby="t-cam" hidden>
+    <a class="back" href="#/olcumler">Ana sayfa</a>
+    <h1 id="t-cam" tabindex="-1">Kameralar ve takılan cihazlar</h1>
+    <p class="lede">Karta bir kamera, USB cihazı ya da pinlere bir modül taktığında burada ne olduğu yazar. İnternet gerekmez.</p>
+
+    <h2 class="sub">Kameralar</h2>
+    <ul class="links" id="cam-list"></ul>
+    <div class="status" id="csi-pending" data-s="warn" hidden><svg class="ico"><use href="#i-warn"/></svg><span id="csi-pending-t"></span></div>
+    <div class="setup-box" id="csi-setup" hidden>
+      <p>Kamerayı açmak için kartta bu komutu bir kez çalıştır (kartın şifresini sorar), sonra kartı yeniden başlat:</p>
+      <div id="csi-cmd"></div>
+    </div>
+    <p class="aside" id="cam-empty">Şu an takılı kamera yok. USB kamerayı kart açıkken takabilirsin. Şerit kablolu (CSI) kamerayı kart <b>kapalıyken</b> tak; kart açılınca burada ne olduğu ve gerekiyorsa nasıl açılacağı yazar.</p>
+
+    <div class="preview" id="preview" hidden>
+      <div class="preview-frame"><img id="cam-img" alt="Kameranın canlı görüntüsü"><p id="cam-msg">Görüntü kapalı.</p></div>
+      <p class="mc-btns">
+        <button class="btn btn-primary" type="button" id="cam-start">Canlı görüntüyü aç</button>
+        <button class="btn" type="button" id="cam-stop" hidden>Kapat</button>
+        <span class="aside" id="cam-fps"></span>
+      </p>
+      <p class="aside">Önizleme küçük ve sade tutuldu (480×270, saniyede birkaç kare) ki kartı yormasın. Renkler kameranın ham verisinden kartın kendisi tarafından hesaplanıyor. Başka bir program kamerayı kullanırken önizleme açılmaz.</p>
+    </div>
+
+    <h2 class="sub">USB cihazları</h2>
+    <ul class="devs" id="usb-list"></ul>
+    <p class="aside" id="usb-empty">Şu an USB portlarına takılı bir cihaz yok.</p>
+
+    <h2 class="sub">Pinlere takılan modüller (I2C)</h2>
+    <p class="aside">Pin başlığındaki I2C pinlerine (3 ve 5) bağlı sensör, ekran ya da motor sürücü kartları kendiliğinden haber vermez. Taradığında hangi adreslerde cihaz olduğunu ve bu adreste genelde ne bulunduğunu gösterir.</p>
+    <p class="mc-btns"><button class="btn" type="button" id="i2c-scan">Pinleri tara</button> <span class="aside" id="i2c-when"></span></p>
+    <ul class="devs" id="i2c-list"></ul>
+
+    <h2 class="sub">Son değişiklikler</h2>
+    <ol class="log" id="dev-events"></ol>
+    <p class="aside" id="dev-events-empty">Sayfa açıldığından beri bir şey takılıp çıkarılmadı.</p>
+
+    <div class="explain">
+      <h2>Motorlar görünür mü?</h2>
+      <p>Bir motor doğrudan pinlere (GPIO / PWM) bağlıysa kendini tanıtamaz; kart onun orada olduğunu bilemez. Motoru bir <b>motor sürücü kartı</b> yönetiyorsa ve bu kart USB ya da I2C ile bağlıysa burada görünür: örneğin Arduino, ODrive, Dynamixel bağdaştırıcısı ya da PCA9685 servo kartı.</p>
+    </div>
+
+    <div class="code-view" data-topic="kamera"></div>
+    <details class="more">
+      <summary>Ayrıntılar</summary>
+      <table class="kv">
+        <tbody>
+          <tr><th>Nasıl tanınıyor?</th><td class="txt">Panel 2 saniyede bir /dev/video aygıtlarını ve USB portlarını tarar. Görüntü yakalayamayan aygıtlar (örneğin kartın video kodlayıcısı) kamera sayılmaz.</td></tr>
+          <tr><th>CSI kameralar</th><td class="txt">Kartın kendi kamera konnektörlerine takılan kameralar için kartta ilgili cihaz ağacı eklentisinin (overlay) açık olması gerekir; örneğin Raspberry Pi Kamera V2 için IMX219 eklentisi.</td></tr>
+          <tr><th>Canlı görüntü</th><td class="txt">Şerit kablolu IMX219 kamera için var. Kart kameradan ham (Bayer) görüntü alır, renklerini numpy ile hesaplar ve sayfaya PNG olarak gönderir.</td></tr>
+          <tr><th>USB adları</th><td class="txt">Kartta kurulu usb.ids listesinden okunur; internet gerekmez.</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+</main>
+
+<footer class="site-foot" id="iletisim" aria-labelledby="t-contact">
+  <div class="foot-inner">
+    <div class="foot-about">
+      <img src="/static/img/t3-gemstone-logo-beyaz.png" alt="T3 Gemstone" width="161" height="40">
+      <p>Açık kaynak yazılım ve donanımdan oluşan Gemstone geliştirme kartları, Türkiye Teknoloji Takımı Vakfı tarafından yarışmacılar, öğrenciler ve girişimciler için geliştiriliyor.</p>
+    </div>
+    <div class="foot-col">
+      <h2 id="t-contact">İletişim</h2>
+      <ul id="contact-list">
+        <li><a href="https://community.t3gemstone.org" target="_blank" rel="noopener">Topluluk forumu</a><small>Teknik sorular için en hızlı yol</small></li>
+        <li><a href="mailto:support@t3gemstone.org">support@t3gemstone.org</a><small>Destek e-postası</small></li>
+        <li><a href="tel:+902125019434">0 212 501 94 34</a><small>Ünalan Mah. Ayazma Cad. No:3, Üsküdar / İstanbul</small></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h2>Kaynaklar</h2>
+      <ul>
+        <li><a href="https://docs.t3gemstone.org" target="_blank" rel="noopener">Dokümantasyon</a></li>
+        <li><a href="https://github.com/t3gemstone" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/t3gemstone/examples" target="_blank" rel="noopener">Örnek projeler</a></li>
+        <li><a href="https://github.com/t3gemstone/hardware" target="_blank" rel="noopener">Donanım dosyaları</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h2>Bu panel</h2>
+      <ul>
+        <li><a href="#/test">Kartı test et</a></li>
+        <li><a href="#/isiklar">Işıklar</a></li>
+        <li><a href="#/baslarken">Başlarken</a></li>
+        <li><a href="#/baglan">Karta bağlan</a></li>
+        <li><a href="#/kamera">Takılan cihazlar</a></li>
+        <li><a href="https://t3gemstone.org" target="_blank" rel="noopener">t3gemstone.org</a></li>
+      </ul>
+      <p class="foot-note">Kartın üzerinde çalışır, internet gerektirmez. Kartta yalnızca kırmızı ve yeşil ışığı değiştirebilir.</p>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <img src="/static/img/t3-vakfi.svg" alt="T3 Vakfı" height="22">
+    <span>T3 Gemstone, Türkiye Teknoloji Takımı Vakfı'nın bir projesidir.</span>
+    <span class="foot-credit">Görseller: github.com/t3gemstone</span>
+  </div>
+</footer>
+
+<script src="/static/code.js?v=7"></script>
+<script src="/static/app.js?v=16"></script>
+</body>
+</html>

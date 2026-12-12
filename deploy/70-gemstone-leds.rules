@@ -1,0 +1,2 @@
+# Lets the gemstone-panel service (user gemstone, group gpio) switch the red and green user LEDs.
+SUBSYSTEM=="leds", KERNEL=="RED|GREEN", ACTION=="add|change", RUN+="/bin/chgrp gpio /sys%p/brightness", RUN+="/bin/chmod 0664 /sys%p/brightness"
