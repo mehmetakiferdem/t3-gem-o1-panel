@@ -8,11 +8,14 @@
 #   1. Ekran için gereken paketleri kurar (cage, WebKit). Paketler zaten kuruluysa internet gerekmez.
 #   2. Paneli ~gemstone/gemstone-panel klasörüne kopyalar ve servis olarak kurar (port 8080).
 #   3. Waveshare 7" DSI ekranın düzeltilmiş overlay'ini /boot'a koyar ve uEnv.txt'ye ekler.
-#   4. Paneli dokunmatik ekranda tam ekran açan kiosk servisini kurar.
+#   4. Paneli dokunmatik ekranda tam ekran açan kiosk servisini kurar. Kart açılınca panel şifre sormadan
+#      ekranda açılır. Masaüstü imajında masaüstü giriş ekranı kapatılır (ekranı kiosk kullanır).
 #
 # Seçenekler:
-#   --ekransiz      Yalnızca web paneli kur (3. ve 4. adımları atla).
+#   --ekransiz      Yalnızca web paneli kur (3. ve 4. adımları atla, masaüstüne dokunma).
 #   --overlay-yok   Overlay'e dokunma (ekran zaten çalışıyorsa).
+#
+# Kurulum bitip "Tamam" yazana kadar kartın gücünü kesme.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -29,7 +32,7 @@ for a in "$@"; do
     case "$a" in
         --ekransiz) EKRAN=0 ;;
         --overlay-yok) OVERLAY_KUR=0 ;;
-        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
         *) echo "Bilinmeyen seçenek: $a" >&2; exit 2 ;;
     esac
 done
@@ -81,12 +84,15 @@ install -o "$PANEL_USER" -g "$PANEL_USER" -m 0755 \
 rm -rf "$DIR/static"
 cp -r "$ROOT/web/static" "$DIR/static"
 chown -R "$PANEL_USER:$PANEL_USER" "$DIR/static"
+# the root fs is btrfs: unsynced files come back empty after a power cut, and an empty unit file reads as masked
+sync
 
 "$DIR/install.sh"
 
 if [ "$EKRAN" = 0 ]; then
     adim "3/4 ve 4/4: --ekransiz, atlandı"
     echo
+    sync
     echo "Tamam. Panel: http://$(hostname -I | awk '{print $1}'):8080"
     exit 0
 fi
@@ -125,6 +131,20 @@ fi
 
 # ---------------------------------------------------------------- 4. kiosk
 adim "4/4 Dokunmatik ekran kiosk servisi"
+# Desktop image: a display manager (gdm3, lightdm...) holds the screen and asks for a password.
+# The kiosk takes the screen instead; the desktop can be brought back (see README).
+dm=""
+if [ -L /etc/systemd/system/display-manager.service ]; then
+    dm=$(basename "$(readlink -f /etc/systemd/system/display-manager.service)")
+fi
+if [ -n "$dm" ] && [ "$dm" != gemstone-kiosk.service ]; then
+    echo "Masaüstü giriş ekranı ($dm) kapatılıyor; ekranı panel kullanacak."
+    systemctl disable "$dm" || true
+    rm -f /etc/systemd/system/display-manager.service
+    systemctl set-default multi-user.target
+    # stopping it here would end a desktop session the script may be running in: takes effect at reboot
+    YENIDEN_BASLAT=1
+fi
 install -m 0644 "$ROOT/kiosk/gemstone-kiosk.service" /etc/systemd/system/gemstone-kiosk.service
 systemctl daemon-reload
 systemctl enable gemstone-kiosk.service
@@ -133,9 +153,10 @@ if [ "$YENIDEN_BASLAT" = 0 ]; then
     sleep 2
     systemctl --no-pager --lines=3 status gemstone-kiosk.service || true
 fi
+sync
 
 echo
 echo "Tamam. Panel: http://$(hostname -I | awk '{print $1}'):8080"
 if [ "$YENIDEN_BASLAT" = 1 ]; then
-    echo "Ekran overlay'i değişti: kartı yeniden başlat (sudo reboot). Panel açılışta ekranda kendiliğinden açılır."
+    echo "Kartı yeniden başlat: sudo reboot   (gücü kesme). Panel açılışta ekranda şifresiz açılır."
 fi

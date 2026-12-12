@@ -27,9 +27,14 @@ sudo ./setup.sh
 2. Paneli `~/gemstone-panel` klasörüne kopyalar ve `gemstone-panel` servisi olarak kurar (port 8080).
 3. Waveshare 7" ekranın **düzeltilmiş** overlay'ini (`overlay/`) `/boot/overlays`'e koyar ve `/boot/uEnv.txt`'ye
    ekler. Önce `uEnv.txt`'nin yedeğini alır.
-4. Paneli dokunmatik ekranda açan `gemstone-kiosk` servisini kurar.
+4. Paneli dokunmatik ekranda açan `gemstone-kiosk` servisini kurar. Kart açılınca panel ekranda **şifre sormadan**
+   açılır. Minimal ve Desktop imajlarında çalışır. Desktop imajında masaüstü giriş ekranı kapatılır, ekranı panel
+   kullanır. Masaüstünü geri açmak için aşağıdaki "Dokunmatik ekran (kiosk)" bölümüne bak.
 
-Overlay yeni eklendiyse sonunda kartı yeniden başlat (`sudo reboot`).
+Betik sonunda isterse kartı yeniden başlat: `sudo reboot`.
+
+**"Tamam" yazısını görmeden kartın gücünü kesme.** Kartın dosya sistemi yazılanları birkaç saniye bekletir. Güç o
+arada kesilirse kopyalanan dosyalar boş kalır ve panel açılmaz; bu durumda `sudo ./setup.sh` komutunu tekrar çalıştır.
 
 Seçenekler: `--ekransiz` yalnızca web panelini kurar; `--overlay-yok` overlay'e dokunmaz.
 
@@ -287,6 +292,13 @@ tam ekran bir WebKit tarayıcıdır.
 - Bu WebKit sürümü `cage` altında dokunuşları sayfaya iletmez. `kiosk.py` bu yüzden dokunuşları kendisi alır:
   kısa dokunuş tıklama olur, sürükleme kaydırma olur.
 - Kayıtlar: `journalctl -u gemstone-kiosk -b`. Kapatmak: `sudo systemctl disable --now gemstone-kiosk`.
+- Desktop imajında masaüstünü geri açmak (örneğin giriş ekranı `gdm3` ise):
+  ```sh
+  sudo systemctl disable gemstone-kiosk
+  sudo systemctl enable gdm3
+  sudo systemctl set-default graphical.target
+  sudo reboot
+  ```
 
 ---
 
